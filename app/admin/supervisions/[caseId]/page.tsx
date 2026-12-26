@@ -6,6 +6,7 @@ import MeetingEditForm from "@/components/admin/meeting-edit-form";
 import MeetingForm from "@/components/admin/meeting-form";
 import MilestoneEditForm from "@/components/admin/milestone-edit-form";
 import MilestoneForm from "@/components/admin/milestone-form";
+import RecordActionForm from "@/components/admin/record-action-form";
 import PaginatedList from "@/components/shared/paginated-list";
 
 import {
@@ -52,6 +53,8 @@ function formatMilestoneStatus(status: string) {
 export default async function SupervisionPage({ params }: SupervisionPageProps) {
   const { caseId } = await params;
   const admin = await requireAdmin();
+  // Only the global supervisor configures cases and deletes milestones; staff
+  // delete the meetings they created. RLS enforces the same rules.
   const canConfigure = isGlobalSupervisor(admin);
   const supabase = await createClient();
 
@@ -334,43 +337,43 @@ export default async function SupervisionPage({ params }: SupervisionPageProps) 
 
                     <div className="mt-4 flex flex-wrap gap-2">
                       {milestone.status !== "completed" && (
-                        <form action={updateMilestoneStatus}>
-                          <input type="hidden" name="case_id" value={caseId} />
-                          <input type="hidden" name="milestone_id" value={milestone.id} />
-                          <input type="hidden" name="status" value="completed" />
-                          <button
-                            type="submit"
-                            className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
-                          >
-                            Mark completed
-                          </button>
-                        </form>
+                        <RecordActionForm
+                          action={updateMilestoneStatus}
+                          fields={{
+                            case_id: caseId,
+                            milestone_id: milestone.id,
+                            status: "completed",
+                          }}
+                          label="Mark completed"
+                          pendingLabel="Saving..."
+                          buttonClassName="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                        />
                       )}
 
                       {milestone.status === "planned" && (
-                        <form action={updateMilestoneStatus}>
-                          <input type="hidden" name="case_id" value={caseId} />
-                          <input type="hidden" name="milestone_id" value={milestone.id} />
-                          <input type="hidden" name="status" value="in_progress" />
-                          <button
-                            type="submit"
-                            className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
-                          >
-                            Start
-                          </button>
-                        </form>
+                        <RecordActionForm
+                          action={updateMilestoneStatus}
+                          fields={{
+                            case_id: caseId,
+                            milestone_id: milestone.id,
+                            status: "in_progress",
+                          }}
+                          label="Start"
+                          pendingLabel="Saving..."
+                          buttonClassName="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                        />
                       )}
 
-                      <form action={deleteMilestone}>
-                        <input type="hidden" name="case_id" value={caseId} />
-                        <input type="hidden" name="milestone_id" value={milestone.id} />
-                        <button
-                          type="submit"
-                          className="rounded-md px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
-                        >
-                          Delete
-                        </button>
-                      </form>
+                      {canConfigure && (
+                        <RecordActionForm
+                          action={deleteMilestone}
+                          fields={{ case_id: caseId, milestone_id: milestone.id }}
+                          label="Delete"
+                          pendingLabel="Deleting..."
+                          confirmMessage={`Delete the milestone "${milestone.title}"? This cannot be undone.`}
+                          buttonClassName="rounded-md px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
+                        />
+                      )}
                     </div>
                   </div>
                 ))}
@@ -414,16 +417,17 @@ export default async function SupervisionPage({ params }: SupervisionPageProps) 
 
                     <MeetingEditForm caseId={caseId} meeting={meeting} />
 
-                    <form action={deleteMeeting} className="mt-3">
-                      <input type="hidden" name="case_id" value={caseId} />
-                      <input type="hidden" name="meeting_id" value={meeting.id} />
-                      <button
-                        type="submit"
-                        className="text-xs font-medium text-red-700 hover:text-red-900"
-                      >
-                        Delete meeting
-                      </button>
-                    </form>
+                    {(canConfigure || meeting.created_by === admin.id) && (
+                      <RecordActionForm
+                        action={deleteMeeting}
+                        fields={{ case_id: caseId, meeting_id: meeting.id }}
+                        label="Delete meeting"
+                        pendingLabel="Deleting..."
+                        confirmMessage={`Delete the meeting on ${formatMeetingDateTime(meeting.scheduled_at)} and its notes? This cannot be undone.`}
+                        className="mt-3"
+                        buttonClassName="text-xs font-medium text-red-700 hover:text-red-900"
+                      />
+                    )}
                   </div>
                 ))}
               </PaginatedList>

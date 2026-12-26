@@ -21,6 +21,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    // Next.js is pinned and upgraded deliberately. This also stops `next dev`
+    // from adding its upgrade-reminder block to AGENTS.md.
+    agentUpgrade: false,
+  },
   async headers() {
     return [
       {

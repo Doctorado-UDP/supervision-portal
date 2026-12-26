@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useId } from "react";
 
 import {
   updateFeedback,
@@ -24,6 +24,7 @@ export default function FeedbackEditForm({
   caseId,
   feedback,
 }: FeedbackEditFormProps) {
+  const textId = useId();
   const [state, formAction, isPending] = useActionState(
     updateFeedback,
     initialState
@@ -39,7 +40,14 @@ export default function FeedbackEditForm({
         <input type="hidden" name="case_id" value={caseId} />
         <input type="hidden" name="feedback_id" value={feedback.id} />
 
+        <label
+          htmlFor={textId}
+          className="mb-1 block text-xs font-medium text-gray-700"
+        >
+          Feedback
+        </label>
         <textarea
+          id={textId}
           name="feedback_text"
           required
           rows={6}

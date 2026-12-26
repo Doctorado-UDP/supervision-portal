@@ -304,7 +304,10 @@ export async function updateMilestone(
   return { error: null, success: "Milestone updated." };
 }
 
-export async function updateMilestoneStatus(formData: FormData) {
+export async function updateMilestoneStatus(
+  _previousState: PlanningActionState,
+  formData: FormData
+): Promise<PlanningActionState> {
   await requireAdmin();
   const supabase = await createClient();
   const caseId = String(formData.get("case_id") ?? "").trim();
@@ -312,7 +315,7 @@ export async function updateMilestoneStatus(formData: FormData) {
   const status = String(formData.get("status") ?? "").trim();
 
   if (!caseId || !milestoneId || !allowedMilestoneStatuses.includes(status)) {
-    return;
+    return { error: "The selected milestone status is invalid.", success: null };
   }
 
   const { data: existing, error: existingError } = await supabase
@@ -324,7 +327,10 @@ export async function updateMilestoneStatus(formData: FormData) {
 
   if (existingError || !existing) {
     console.error(existingError ?? "Milestone not found for status update.");
-    return;
+    return {
+      error: "The milestone could not be found in this supervision.",
+      success: null,
+    };
   }
 
   const { data: updated, error } = await supabase
@@ -340,20 +346,25 @@ export async function updateMilestoneStatus(formData: FormData) {
 
   if (error || !updated || updated.length === 0) {
     console.error(error ?? "Milestone status update matched no row.");
-    return;
+    return { error: "Unable to update the milestone status.", success: null };
   }
 
   revalidateSupervisionPages(caseId);
+  return { error: null, success: "Milestone updated." };
 }
 
-export async function deleteMilestone(formData: FormData) {
+// RLS lets only the global supervisor delete milestones.
+export async function deleteMilestone(
+  _previousState: PlanningActionState,
+  formData: FormData
+): Promise<PlanningActionState> {
   await requireAdmin();
   const supabase = await createClient();
   const caseId = String(formData.get("case_id") ?? "").trim();
   const milestoneId = String(formData.get("milestone_id") ?? "").trim();
 
   if (!caseId || !milestoneId) {
-    return;
+    return { error: "The milestone could not be identified.", success: null };
   }
 
   const { data: deleted, error } = await supabase
@@ -363,12 +374,21 @@ export async function deleteMilestone(formData: FormData) {
     .eq("case_id", caseId)
     .select("id");
 
-  if (error || !deleted || deleted.length === 0) {
-    console.error(error ?? "Milestone deletion matched no row.");
-    return;
+  if (error) {
+    console.error(error);
+    return { error: "Unable to delete the milestone.", success: null };
+  }
+
+  if (!deleted || deleted.length === 0) {
+    return {
+      error:
+        "The milestone could not be deleted. It may already have been removed, or your account may not be allowed to delete it.",
+      success: null,
+    };
   }
 
   revalidateSupervisionPages(caseId);
+  return { error: null, success: "Milestone deleted." };
 }
 
 export async function createMeeting(
@@ -466,14 +486,18 @@ export async function updateMeeting(
   return { error: null, success: "Meeting updated." };
 }
 
-export async function deleteMeeting(formData: FormData) {
+// RLS lets staff delete only the meetings they created.
+export async function deleteMeeting(
+  _previousState: PlanningActionState,
+  formData: FormData
+): Promise<PlanningActionState> {
   await requireAdmin();
   const supabase = await createClient();
   const caseId = String(formData.get("case_id") ?? "").trim();
   const meetingId = String(formData.get("meeting_id") ?? "").trim();
 
   if (!caseId || !meetingId) {
-    return;
+    return { error: "The meeting could not be identified.", success: null };
   }
 
   const { data: deleted, error } = await supabase
@@ -483,12 +507,21 @@ export async function deleteMeeting(formData: FormData) {
     .eq("case_id", caseId)
     .select("id");
 
-  if (error || !deleted || deleted.length === 0) {
-    console.error(error ?? "Meeting deletion matched no row.");
-    return;
+  if (error) {
+    console.error(error);
+    return { error: "Unable to delete the meeting.", success: null };
+  }
+
+  if (!deleted || deleted.length === 0) {
+    return {
+      error:
+        "The meeting could not be deleted. It may already have been removed, or your account may not be allowed to delete it.",
+      success: null,
+    };
   }
 
   revalidateSupervisionPages(caseId);
+  return { error: null, success: "Meeting deleted." };
 }
 
 export async function updateSubmissionMetadata(

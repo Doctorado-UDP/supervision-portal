@@ -1,13 +1,19 @@
 # CHANGELOG
 
-## v0.1.0-beta.8 "Crimson Summit" — in development
+## v0.1.0-beta.8 "Crimson Summit"
 
-### Status
+### Summary
 
-- Beta.8 "Crimson Summit" development is ongoing.
-- The release date is to be confirmed.
-- Additional beta.8 changes will be added to this section as development continues.
-- Beta.7 remains the current released beta and continues to be shown in the portal footer until beta.8 is released.
+- Adopted the Universidad Diego Portales palette, with higher contrast throughout.
+- Fixed the **Edit dates** form for submissions, which had rejected every date since beta.7.
+- Updated Next.js to `16.5.3`, which fixes the eight advisories of the December 2026 security release, and cleared every open npm advisory.
+- Added migration `20261226130000_beta8_submission_integrity.sql`: the database sets a submission's dates, version and file details, file access follows the submission record, and staff can delete only the meetings they created.
+- Deleting milestones and meetings now asks for confirmation, and failed actions say why.
+- Added error and not-found pages and the first unit tests.
+
+### Deployment order
+
+- Apply the migration before deploying the app. The beta.7 app works with the new schema; the beta.8 upload form needs it, because it no longer sends the fields the database sets.
 
 ### Visual design
 
@@ -35,6 +41,32 @@
 - Fixed the primary supervisor's **Edit dates** form for submissions, which had rejected every value since beta.7. The check on the original date had lost its backslashes (`/^d{4}-d{2}-d{2}$/`), so no real date matched it. No stored date was changed by the fault.
 - The check is now `isDateKey` in `lib/datetime/format.ts`, which also refuses dates that do not exist, such as 30 February.
 
+### Submissions and files
+
+- A `BEFORE INSERT` trigger on `submissions` (`private.validate_submission_insert`) sets the uploader, submission time, original date (Santiago), version, size and type for every signed-in caller. The browser used to send these values, so the person uploading could change them. The trigger also requires the file path to be `<case_id>/<submission_id>/<name>` and the file to have been uploaded by the same account.
+- Versions are assigned under a lock, so simultaneous uploads of the same title each get their own version instead of an error.
+- Storage read access now follows the submission that records the file (`private.can_read_submission_file`) instead of the case ID in the file's path. Merging a student into a group deletes their old case, which made their earlier files unreachable to the group and its staff. No group exists in production, so no current file was affected.
+- A file without a submission record is visible only to its uploader, who can remove it after a failed upload, and to the primary supervisor.
+- Removed the policies for the legacy `<student_id>/` file paths, which no stored file uses, and `private.can_access_case_storage_path`.
+
+### Permissions
+
+- Assigned staff can add and edit meetings and milestones in their cases, as before. They can delete only meetings they created, and must record new meetings under their own name. Only the primary supervisor deletes milestones.
+- `authenticated` may now update only the columns the portal edits on `meetings`, `milestones`, `submissions`, `feedback` and `profiles`. Authorship, case links, file details, roles and email addresses cannot be changed through the Data API.
+- Three policies on `feedback` and `access_invitations` and two on `submissions` evaluate `auth.uid()` once per query, and the seven unindexed foreign keys have indexes (Supabase performance advisors 0003 and 0001).
+
+### Forms and errors
+
+- Deleting a milestone or meeting asks for confirmation. Delete and status buttons for milestones, meetings, submissions and feedback share `components/admin/record-action-form.tsx`, which shows an error when the action fails; failures were only logged before.
+- Staff no longer see delete buttons for records they cannot delete.
+- Added `app/error.tsx`, with a retry button, and `app/not-found.tsx`.
+- Linked the 12 remaining form labels to their fields, labelled the feedback editing field, and set the page language to `en-GB`.
+
+### Checks
+
+- All migrations were applied from scratch to a local Supabase stack and 50 access checks were run through the Data, Auth and Storage APIs as supervisor, staff, student, outsider and anonymous user: 16 failed on the beta.7 schema and all pass with the beta.8 migration, which accepts both the beta.7 and beta.8 upload payloads.
+- The built app was tested in a browser against that stack as supervisor, staff and student, at desktop and phone widths.
+
 ### Tests
 
 - Added the first unit tests, `tests/datetime.test.mjs`, which cover the date check, the Santiago and Amsterdam conversions (including both clock changes) and the portal date. `npm test` runs them with Node's built-in test runner, and CI runs them on every pull request.
@@ -51,6 +83,7 @@
 ### Repository
 
 - Local agent notes are no longer tracked; `AGENTS.md` remains in the repository.
+- Turned off Next.js 16.5's agent upgrade reminders (`experimental.agentUpgrade: false`). Next.js is pinned and upgraded deliberately, and the reminders add a block to `AGENTS.md` on every `next dev`.
 
 ---
 

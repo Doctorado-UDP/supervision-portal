@@ -1,6 +1,5 @@
-"use client";
-
 import { deleteSubmission } from "@/app/admin/supervisions/[caseId]/submission-delete-actions";
+import RecordActionForm from "@/components/admin/record-action-form";
 
 type SubmissionDeleteFormProps = {
   caseId: string;
@@ -12,27 +11,14 @@ export default function SubmissionDeleteForm({
   submissionId,
 }: SubmissionDeleteFormProps) {
   return (
-    <form
+    <RecordActionForm
       action={deleteSubmission}
+      fields={{ case_id: caseId, submission_id: submissionId }}
+      label="Delete submission"
+      pendingLabel="Deleting..."
+      confirmMessage="Delete this submission, its uploaded file, and all associated feedback? This cannot be undone."
       className="mt-3"
-      onSubmit={(event) => {
-        if (
-          !window.confirm(
-            "Delete this submission, its uploaded file, and all associated feedback? This cannot be undone."
-          )
-        ) {
-          event.preventDefault();
-        }
-      }}
-    >
-      <input type="hidden" name="case_id" value={caseId} />
-      <input type="hidden" name="submission_id" value={submissionId} />
-      <button
-        type="submit"
-        className="rounded-md border border-red-200 bg-white px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-50"
-      >
-        Delete submission
-      </button>
-    </form>
+      buttonClassName="rounded-md border border-red-200 bg-white px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-50"
+    />
   );
 }

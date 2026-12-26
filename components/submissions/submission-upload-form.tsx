@@ -194,53 +194,6 @@ export default function SubmissionUploadForm({
         );
       }
 
-      const userId =
-        userData.user.id;
-
-      // ========================================================
-      // NEXT CASE-LEVEL VERSION
-      // ========================================================
-
-      const {
-        data: previousVersions,
-        error:
-          versionError,
-      } = await supabase
-        .from("submissions")
-        .select("version")
-        .eq(
-          "case_id",
-          caseId
-        )
-        .eq(
-          "title",
-          cleanTitle
-        )
-        .order(
-          "version",
-          {
-            ascending: false,
-          }
-        )
-        .limit(1);
-
-      if (versionError) {
-        console.error(
-          versionError
-        );
-
-        throw new Error(
-          "Unable to determine the next submission version."
-        );
-      }
-
-      const previousVersion =
-        previousVersions?.[0]
-          ?.version ?? 0;
-
-      const nextVersion =
-        previousVersion + 1;
-
       // ========================================================
       // CASE-BASED STORAGE PATH
       // ========================================================
@@ -299,12 +252,12 @@ export default function SubmissionUploadForm({
       // CREATE CASE-LEVEL METADATA
       // ========================================================
       //
-      // student_id is intentionally NULL.
-      //
-      // uploaded_by records the actual user who uploaded it.
+      // The database sets the uploader, dates, version, size and
+      // type from the session and the stored file.
       // ========================================================
 
       const {
+        data: submission,
         error: metadataError,
       } = await supabase
         .from("submissions")
@@ -321,28 +274,14 @@ export default function SubmissionUploadForm({
           title:
             cleanTitle,
 
-          version:
-            nextVersion,
-
           file_name:
             file.name,
 
           file_path:
             filePath,
-
-          file_type:
-            file.type ||
-            extension,
-
-          file_size_bytes:
-            file.size,
-
-          uploaded_by:
-            userId,
-
-          submitted_at:
-            new Date().toISOString(),
-        });
+        })
+        .select("version")
+        .single();
 
       // ========================================================
       // REMOVE ORPHAN FILE IF DATABASE INSERT FAILS
@@ -362,9 +301,7 @@ export default function SubmissionUploadForm({
           ]);
 
         throw new Error(
-          metadataError.code === "23505"
-            ? "Another version of this submission was uploaded at the same time. Please upload it again."
-            : "The submission record could not be created. Please try again."
+          "The submission record could not be created. Please try again."
         );
       }
 
@@ -382,7 +319,7 @@ export default function SubmissionUploadForm({
       }
 
       setSuccess(
-        `Submission uploaded as Version ${nextVersion}.`
+        `Submission uploaded as Version ${submission.version}.`
       );
 
       router.refresh();

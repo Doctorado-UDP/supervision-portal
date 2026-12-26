@@ -5,19 +5,26 @@ import { revalidatePath } from "next/cache";
 import { requireGlobalSupervisor } from "@/lib/auth/require-admin";
 import { createClient } from "@/lib/supabase/server";
 
+import type { FeedbackActionState } from "./actions";
+
 function revalidateSupervisionPages(caseId: string) {
   revalidatePath("/admin");
   revalidatePath(`/admin/supervisions/${caseId}`);
   revalidatePath("/student");
 }
 
-export async function deleteFeedback(formData: FormData) {
+export async function deleteFeedback(
+  _previousState: FeedbackActionState,
+  formData: FormData
+): Promise<FeedbackActionState> {
   await requireGlobalSupervisor();
   const supabase = await createClient();
   const caseId = String(formData.get("case_id") ?? "").trim();
   const feedbackId = String(formData.get("feedback_id") ?? "").trim();
 
-  if (!caseId || !feedbackId) return;
+  if (!caseId || !feedbackId) {
+    return { error: "The feedback could not be identified.", success: null };
+  }
 
   const { data: feedbackItem, error: feedbackError } = await supabase
     .from("feedback")
@@ -27,7 +34,7 @@ export async function deleteFeedback(formData: FormData) {
 
   if (feedbackError || !feedbackItem) {
     console.error(feedbackError);
-    return;
+    return { error: "The feedback could not be found.", success: null };
   }
 
   const { data: submission, error: submissionError } = await supabase
@@ -39,18 +46,23 @@ export async function deleteFeedback(formData: FormData) {
 
   if (submissionError || !submission) {
     console.error(submissionError);
-    return;
+    return {
+      error: "The feedback does not belong to this supervision.",
+      success: null,
+    };
   }
 
-  const { error } = await supabase
+  const { data: deleted, error } = await supabase
     .from("feedback")
     .delete()
-    .eq("id", feedbackId);
+    .eq("id", feedbackId)
+    .select("id");
 
-  if (error) {
-    console.error(error);
-    return;
+  if (error || !deleted || deleted.length === 0) {
+    console.error(error ?? "Feedback deletion matched no row.");
+    return { error: "Unable to delete the feedback.", success: null };
   }
 
   revalidateSupervisionPages(caseId);
+  return { error: null, success: "Feedback deleted." };
 }
