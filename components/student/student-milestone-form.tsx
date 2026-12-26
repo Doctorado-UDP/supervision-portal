@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useId } from "react";
 
 import {
   createStudentMilestone,
@@ -19,6 +19,7 @@ const initialState: StudentMilestoneActionState = {
 export default function StudentMilestoneForm({
   caseId,
 }: StudentMilestoneFormProps) {
+  const id = useId();
   const [state, formAction, isPending] = useActionState(
     createStudentMilestone,
     initialState
@@ -34,10 +35,14 @@ export default function StudentMilestoneForm({
         <input type="hidden" name="case_id" value={caseId} />
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">
+          <label
+            htmlFor={`${id}-title`}
+            className="mb-1 block text-xs font-medium text-gray-700"
+          >
             Milestone
           </label>
           <input
+            id={`${id}-title`}
             name="title"
             type="text"
             required
@@ -47,10 +52,14 @@ export default function StudentMilestoneForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">
+          <label
+            htmlFor={`${id}-description`}
+            className="mb-1 block text-xs font-medium text-gray-700"
+          >
             Description
           </label>
           <textarea
+            id={`${id}-description`}
             name="description"
             rows={3}
             className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
@@ -59,10 +68,14 @@ export default function StudentMilestoneForm({
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-700">
+            <label
+              htmlFor={`${id}-target-date`}
+              className="mb-1 block text-xs font-medium text-gray-700"
+            >
               Target date
             </label>
             <input
+              id={`${id}-target-date`}
               name="target_date"
               type="date"
               required
@@ -71,10 +84,14 @@ export default function StudentMilestoneForm({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-700">
+            <label
+              htmlFor={`${id}-status`}
+              className="mb-1 block text-xs font-medium text-gray-700"
+            >
               Status
             </label>
             <select
+              id={`${id}-status`}
               name="status"
               defaultValue="planned"
               className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"

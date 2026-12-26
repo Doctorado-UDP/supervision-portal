@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { requireGlobalSupervisor } from "@/lib/auth/require-admin";
 import { createClient } from "@/lib/supabase/server";
 
+import type { SubmissionActionState } from "./actions";
+
 function revalidateSupervisionPages(caseId: string) {
   revalidatePath("/admin");
   revalidatePath("/admin/supervisions");
@@ -12,13 +14,18 @@ function revalidateSupervisionPages(caseId: string) {
   revalidatePath("/student");
 }
 
-export async function deleteSubmission(formData: FormData) {
+export async function deleteSubmission(
+  _previousState: SubmissionActionState,
+  formData: FormData
+): Promise<SubmissionActionState> {
   await requireGlobalSupervisor();
   const supabase = await createClient();
   const caseId = String(formData.get("case_id") ?? "").trim();
   const submissionId = String(formData.get("submission_id") ?? "").trim();
 
-  if (!caseId || !submissionId) return;
+  if (!caseId || !submissionId) {
+    return { error: "The submission could not be identified.", success: null };
+  }
 
   const { data: submission, error: submissionError } = await supabase
     .from("submissions")
@@ -29,7 +36,10 @@ export async function deleteSubmission(formData: FormData) {
 
   if (submissionError || !submission) {
     console.error(submissionError);
-    return;
+    return {
+      error: "The submission could not be found in this supervision.",
+      success: null,
+    };
   }
 
   const { data: deleted, error: deleteError } = await supabase
@@ -42,7 +52,7 @@ export async function deleteSubmission(formData: FormData) {
   // Remove the file only once its row is really gone.
   if (deleteError || !deleted || deleted.length === 0) {
     console.error(deleteError ?? "Submission deletion matched no row.");
-    return;
+    return { error: "Unable to delete the submission.", success: null };
   }
 
   const { error: storageError } = await supabase.storage
@@ -54,4 +64,5 @@ export async function deleteSubmission(formData: FormData) {
   }
 
   revalidateSupervisionPages(caseId);
+  return { error: null, success: "Submission deleted." };
 }
