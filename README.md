@@ -4,13 +4,13 @@ A lightweight graduate supervision portal for managing students, individual and 
 
 Built with **Next.js**, **Supabase**, and **Netlify**.
 
-**Current version:** `v0.1.0-beta.7 "Autumn Forge"`
+**Current version:** `v0.1.0-beta.8 "Crimson Summit"`
 
 Production: [supervision.bgonzalezbustamante.com](https://supervision.bgonzalezbustamante.com)
 
 User-facing release history is available publicly at `/release-notes` in the deployed portal. Technical release details remain in `CHANGELOG.md`.
 
-Beta.7 is a security-focused release. It updates Next.js to 16.4.5, adds HTTP security headers and `noindex`, restricts Supabase Auth redirects and Netlify builds to production, hardens the invitation Edge Functions and database privileges, records the Storage policies in a migration, and lets meeting times be entered and shown in both Santiago and Amsterdam time.
+Beta.8 adopts the Universidad Diego Portales palette, updates Next.js to 16.5.3, sets submission dates, versions and file details in the database, ties file access to the submission record, limits what staff can delete, and adds delete confirmations, error pages and the first unit tests.
 
 ## Development
 
@@ -27,6 +27,7 @@ Checks (also run by CI on every pull request):
 ```bash
 npm audit --omit=dev --audit-level=high
 npm run lint
+npm test
 npm run build
 ```
 
