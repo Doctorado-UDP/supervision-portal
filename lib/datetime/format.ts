@@ -90,6 +90,21 @@ export function getPortalDateKey(date: Date = new Date()) {
   return `${parts.year}-${pad(parts.month)}-${pad(parts.day)}`;
 }
 
+// Whether value is a real calendar date as an <input type="date"> sends it
+// (YYYY-MM-DD).
+export function isDateKey(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const date = new Date(`${value}T00:00:00Z`);
+
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value
+  );
+}
+
 // The value for an <input type="datetime-local"> showing the instant as wall
 // time in timeZone (YYYY-MM-DDTHH:mm).
 export function toZonedInputValue(

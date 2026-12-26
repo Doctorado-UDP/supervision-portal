@@ -13,7 +13,7 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# Static checks only. The build needs no environment variables: Supabase is
+# Static checks and unit tests. The build needs no environment variables: Supabase is
 # only contacted at request time, and no page prerenders with Supabase data.
 jobs:
   check:
@@ -37,6 +37,9 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Test
+        run: npm test
 
       - name: Build
         run: npm run build
