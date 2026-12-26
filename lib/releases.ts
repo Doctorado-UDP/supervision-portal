@@ -20,10 +20,11 @@ export const releases: ReleaseNote[] = [
   {
     version: "v0.1.0-beta.8",
     codename: "Crimson Summit",
-    status: "In development",
-    comparison: "Ongoing development since beta.7",
+    status: "Current beta",
+    releaseDate: "2026-12-26",
+    comparison: "What changed since beta.7",
     summary:
-      "Crimson Summit gives the portal a clearer, higher-contrast look in the University's colours. This release is still in progress, with further changes planned and its release date to be confirmed.",
+      "Crimson Summit gives the portal a clearer, higher-contrast look in the University's colours, makes submission records more reliable, and asks for confirmation before planning records are deleted.",
     sections: [
       {
         title: "Visual design",
@@ -43,6 +44,22 @@ export const releases: ReleaseNote[] = [
         title: "Submissions",
         items: [
           "Fixed the supervisor's Edit dates form for submissions, which had rejected every date since beta.7.",
+          "Submission dates and version numbers are now set by the portal itself when a document is uploaded.",
+          "Documents uploaded before students are brought together in a group supervision stay available to the group and its staff.",
+        ],
+      },
+      {
+        title: "Planning and permissions",
+        items: [
+          "Deleting a milestone or meeting now asks for confirmation, and actions that fail explain why.",
+          "Staff can delete only the meetings they added, and only the primary supervisor can delete milestones. Staff can still add and edit both.",
+        ],
+      },
+      {
+        title: "Accessibility and errors",
+        items: [
+          "Every form field now has a linked label for screen readers and voice control.",
+          "Added clear pages for missing content and for loading problems, with a way to try again.",
         ],
       },
       {
@@ -56,7 +73,6 @@ export const releases: ReleaseNote[] = [
   {
     version: "v0.1.0-beta.7",
     codename: "Autumn Forge",
-    status: "Current beta",
     releaseDate: "2026-11-03",
     comparison: "What changed since beta.6",
     summary:
