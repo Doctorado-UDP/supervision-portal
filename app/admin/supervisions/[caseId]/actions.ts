@@ -8,6 +8,7 @@ import {
 } from "@/lib/auth/require-admin";
 import {
   getPortalDateKey,
+  isDateKey,
   isMeetingTimeZone,
   zonedWallTimeToUtc,
 } from "@/lib/datetime/format";
@@ -521,7 +522,7 @@ export async function updateSubmissionMetadata(
     };
   }
 
-  if (!/^d{4}-d{2}-d{2}$/.test(originalDate)) {
+  if (!isDateKey(originalDate)) {
     return { error: "The original date is invalid.", success: null };
   }
 

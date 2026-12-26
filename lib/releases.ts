@@ -40,9 +40,15 @@ export const releases: ReleaseNote[] = [
         ],
       },
       {
+        title: "Submissions",
+        items: [
+          "Fixed the supervisor's Edit dates form for submissions, which had rejected every date since beta.7.",
+        ],
+      },
+      {
         title: "Security and platform",
         items: [
-          "Updated the portal's framework and supporting packages to their latest compatible versions.",
+          "Updated the portal's framework to Next.js 16.5.3 to incorporate the December 2026 upstream security fixes, along with its supporting packages.",
         ],
       },
     ],

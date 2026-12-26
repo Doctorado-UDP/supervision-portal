@@ -30,13 +30,23 @@
 - Updated KaTeX to `0.19.1` and added an npm `overrides` entry (`"katex": "$katex"`) so the renderer and the stylesheet always use the same KaTeX. A rendering check of inline and display maths, an `aligned` environment, a table and an invalid expression produced identical markup apart from the renamed classes and no warnings.
 - This also removes the nested KaTeX copies behind the low-severity advisory GHSA-238p-pmpm-9mq7; `npm audit --omit=dev` reports no vulnerabilities.
 
+### Submission dates
+
+- Fixed the primary supervisor's **Edit dates** form for submissions, which had rejected every value since beta.7. The check on the original date had lost its backslashes (`/^d{4}-d{2}-d{2}$/`), so no real date matched it. No stored date was changed by the fault.
+- The check is now `isDateKey` in `lib/datetime/format.ts`, which also refuses dates that do not exist, such as 30 February.
+
+### Tests
+
+- Added the first unit tests, `tests/datetime.test.mjs`, which cover the date check, the Santiago and Amsterdam conversions (including both clock changes) and the portal date. `npm test` runs them with Node's built-in test runner, and CI runs them on every pull request.
+
 ### Dependencies
 
-- Updated Next.js and `eslint-config-next` from `16.4.5` to `16.4.6` (bug fixes; no security advisories), keeping both exactly pinned.
+- Updated Next.js and `eslint-config-next` from `16.4.5` to `16.5.3`, keeping both exactly pinned. Release `16.5.2` fixes eight security advisories (five high, three moderate) that cover every earlier 16.x version. Of these, only the moderate Turbopack font-fetching advisory (GHSA-ccxq-p9j9-rxm5) matches a feature this portal uses.
 - Updated React and React DOM from `19.2.8` to `19.3.1`, keeping both exactly pinned.
-- Updated `@supabase/ssr` to `0.12.7`, `@supabase/supabase-js` to `2.119.0`, Tailwind CSS to `4.3.5`, the type packages, and the Supabase CLI to `2.122.1` (exactly pinned). The Edge Functions remain pinned to `@supabase/supabase-js@2.112.3` and were not redeployed.
-- These updates supersede Dependabot PR #14.
-- A moderate `minimatch` advisory remains in the ESLint tooling (development dependencies only, not shipped); no compatible fix is available yet.
+- Updated `@supabase/ssr` to `0.12.7`, `@supabase/supabase-js` to `2.121.0`, KaTeX to `0.19.2`, Tailwind CSS to `4.3.5`, the type packages, and the Supabase CLI to `2.122.1` (exactly pinned). The Edge Functions remain pinned to `@supabase/supabase-js@2.112.3` and were not redeployed.
+- Updated `parse5` to `8.1.1` (high-severity denial of service, GHSA-wp8c-jm64-5g84), which feedback rendering uses through `rehype-katex`. The rendered markup of a sample with maths, a table and an invalid expression is identical to before.
+- Updated the development-only `cross-spawn`, `minimatch`, `semver` and `typescript-eslint`, which carried one critical and several moderate advisories. `npm audit` reports no vulnerabilities, development dependencies included.
+- These updates supersede Dependabot PRs #14 and #19.
 
 ### Repository
 
