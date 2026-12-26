@@ -83,6 +83,7 @@
 ### Repository
 
 - Local agent notes are no longer tracked; `AGENTS.md` remains in the repository.
+- Turned off Next.js 16.5's agent upgrade reminders (`experimental.agentUpgrade: false`). Next.js is pinned and upgraded deliberately, and the reminders add a block to `AGENTS.md` on every `next dev`.
 
 ---
 
