@@ -382,7 +382,7 @@ export async function deleteMilestone(
   if (!deleted || deleted.length === 0) {
     return {
       error:
-        "The milestone could not be deleted. Only the primary supervisor can delete milestones.",
+        "The milestone could not be deleted. It may already have been removed, or your account may not be allowed to delete it.",
       success: null,
     };
   }
@@ -515,7 +515,7 @@ export async function deleteMeeting(
   if (!deleted || deleted.length === 0) {
     return {
       error:
-        "The meeting could not be deleted. Staff can delete only the meetings they added.",
+        "The meeting could not be deleted. It may already have been removed, or your account may not be allowed to delete it.",
       success: null,
     };
   }
